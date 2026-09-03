@@ -1,2 +1,5 @@
 Raman/Raman-Data.br-20260817-l-cho-raman.json
 Pressure/ATF-Data.br-20260817-l-cho-pendocell.json
+.venv/
+__pycache__/
+*.pyc
