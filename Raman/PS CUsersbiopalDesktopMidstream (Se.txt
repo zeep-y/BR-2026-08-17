@@ -1,0 +1,423 @@
+PS C:\Users\biopal\Desktop\Midstream> (Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& c:\Users\biopal\Desktop\Midstream\.venv\Scripts\Activate.ps1)
+(.venv) PS C:\Users\biopal\Desktop\Midstream> & c:\Users\biopal\Desktop\Midstream\.venv\Scripts\python.exe c:/Users/biopal/Desktop/Midstream/BR-20260817-L-CHO/raman_subscriber_v2.py
+2026-08-31 14:49:28,497  ERROR     Mongo is NOT reachable (10.20.18.70:27017: [WinError 10061] No connection could be made because the target machine actively refused it (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms), Timeout: 5.0s, Topology Description: <TopologyDescription id: 6a95ccb3bfe74a54288555a6, topology_type: Unknown, servers: [<ServerDescription ('10.20.18.70', 27017) server_type: Unknown, rtt: None, error=AutoReconnect('10.20.18.70:27017: [WinError 10061] No connection could be made because the target machine actively refused it (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>). Spectra will be written to raman_backup.jsonl and can be replayed later. Acquisition will continue.
+2026-08-31 14:49:33,551  ERROR     Mongo write failing (10.20.18.70:27017: [WinError 10061] No connection could be made because the target machine actively refused it (configured timeouts: socketTimeoutMS: 20000.0ms). 1 documents buffered to raman_backup.jsonl so far.
+2026-08-31 14:49:33,560  INFO      Connected to opc.tcp://10.20.20.14:51210/UA/SpectralSoft_OPC_Server
+2026-08-31 14:49:33,578  INFO      Discovered CH1 config: Apply_Configuration=ns=2;i=15778, Channel_Enable=ns=2;i=16074, Dark_Scan_Duration=ns=2;i=15766, Exposure_Time=ns=2;i=15879, Exposures_averaged=ns=2;i=15394, Output_File_Name=ns=2;i=16075, Output_File_Type=ns=2;i=16076
+2026-08-31 14:49:33,593  INFO      Discovered CH2 config: Apply_Configuration=ns=2;i=15779, Channel_Enable=ns=2;i=16077, Dark_Scan_Duration=ns=2;i=15800, Exposure_Time=ns=2;i=15885, Exposures_averaged=ns=2;i=15405, Output_File_Name=ns=2;i=16078, Output_File_Type=ns=2;i=16079
+2026-08-31 14:49:33,605  INFO      Discovered CH3 config: Apply_Configuration=ns=2;i=15780, Channel_Enable=ns=2;i=16080, Dark_Scan_Duration=ns=2;i=15861, Exposure_Time=ns=2;i=15891, Exposures_averaged=ns=2;i=15424, Output_File_Name=ns=2;i=16081, Output_File_Type=ns=2;i=16082
+2026-08-31 14:49:33,618  INFO      Discovered CH4 config: Apply_Configuration=ns=2;i=15781, Channel_Enable=ns=2;i=16083, Dark_Scan_Duration=ns=2;i=15895, Exposure_Time=ns=2;i=15904, Exposures_averaged=ns=2;i=15727, Output_File_Name=ns=2;i=16084, Output_File_Type=ns=2;i=16085
+2026-08-31 14:49:33,633  INFO      Discovered CH5 config: Apply_Configuration=ns=2;i=15782, Channel_Enable=ns=2;i=16086, Dark_Scan_Duration=ns=2;i=15929, Exposure_Time=ns=2;i=15910, Exposures_averaged=ns=2;i=15734, Output_File_Name=ns=2;i=16087, Output_File_Type=ns=2;i=16088
+2026-08-31 14:49:33,645  INFO      Discovered CH6 config: Apply_Configuration=ns=2;i=15783, Channel_Enable=ns=2;i=16089, Dark_Scan_Duration=ns=2;i=15944, Exposure_Time=ns=2;i=15916, Exposures_averaged=ns=2;i=15750, Output_File_Name=ns=2;i=16090, Output_File_Type=ns=2;i=16091
+2026-08-31 14:49:33,655  INFO      Discovered CH7 config: Apply_Configuration=ns=2;i=15784, Channel_Enable=ns=2;i=16092, Dark_Scan_Duration=ns=2;i=15951, Exposure_Time=ns=2;i=15922, Exposures_averaged=ns=2;i=15756, Output_File_Name=ns=2;i=16093, Output_File_Type=ns=2;i=16094
+2026-08-31 14:49:33,670  INFO      Discovered CH8 config: Apply_Configuration=ns=2;i=15785, Channel_Enable=ns=2;i=16095, Dark_Scan_Duration=ns=2;i=15958, Exposure_Time=ns=2;i=15935, Exposures_averaged=ns=2;i=15770, Output_File_Name=ns=2;i=16096, Output_File_Type=ns=2;i=16097
+2026-08-31 14:49:33,672  INFO      Device status at connect: 2 (active)
+2026-08-31 14:49:34,266  INFO      StopSequence called.
+2026-08-31 14:49:36,275  INFO      CH1 Channel_Enable = True  (setpoint ns=2;i=16074)
+2026-08-31 14:49:36,286  INFO      CH2 Channel_Enable = False  (setpoint ns=2;i=16077)
+2026-08-31 14:49:36,291  INFO      CH3 Channel_Enable = True  (setpoint ns=2;i=16080)
+2026-08-31 14:49:36,295  INFO      CH4 Channel_Enable = False  (setpoint ns=2;i=16083)
+2026-08-31 14:49:36,300  INFO      CH5 Channel_Enable = False  (setpoint ns=2;i=16086)
+2026-08-31 14:49:36,305  INFO      CH6 Channel_Enable = False  (setpoint ns=2;i=16089)
+2026-08-31 14:49:36,309  INFO      CH7 Channel_Enable = False  (setpoint ns=2;i=16092)
+2026-08-31 14:49:36,313  INFO      CH8 Channel_Enable = False  (setpoint ns=2;i=16095)
+2026-08-31 14:49:36,319  INFO      CH1 Exposure_Time = 1100  (setpoint ns=2;i=15879)
+2026-08-31 14:49:36,323  INFO      CH1 Exposures_averaged = 1  (setpoint ns=2;i=15394)
+2026-08-31 14:49:36,328  INFO      CH3 Exposure_Time = 600  (setpoint ns=2;i=15891)
+2026-08-31 14:49:36,332  INFO      CH3 Exposures_averaged = 20  (setpoint ns=2;i=15424)
+2026-08-31 14:49:36,340  INFO      CH1 Apply_Configuration called.
+2026-08-31 14:49:36,352  INFO      CH2 Apply_Configuration called.
+2026-08-31 14:49:36,357  INFO      CH3 Apply_Configuration called.
+2026-08-31 14:49:36,364  INFO      CH4 Apply_Configuration called.
+2026-08-31 14:49:36,371  INFO      CH5 Apply_Configuration called.
+2026-08-31 14:49:36,379  INFO      CH6 Apply_Configuration called.
+2026-08-31 14:49:36,386  INFO      CH7 Apply_Configuration called.
+2026-08-31 14:49:36,392  INFO      CH8 Apply_Configuration called.
+2026-08-31 14:49:36,695  INFO      StartSequence called.
+2026-08-31 14:49:46,711  INFO      Waiting for laser warmup (status 1, 0 s).
+2026-08-31 14:49:51,715  INFO      Laser is on.
+2026-08-31 14:49:51,722  INFO      CH1 confirmed: 1100 ms x 1 spectra, enabled=True
+2026-08-31 14:49:51,728  INFO      CH3 confirmed: 600 ms x 20 spectra, enabled=True
+2026-08-31 14:49:57,178  WARNING   Revised values returned differ from subscription values: CreateSubscriptionResult(SubscriptionId=4, RevisedPublishingInterval=500.0, RevisedLifetimeCount=16200, RevisedMaxKeepAliveCount=5400)
+2026-08-31 14:49:57,212  INFO      Subscribed to CH1 RawData (ns=2;i=15112).
+2026-08-31 14:49:57,215  INFO      Subscribed to CH3 RawData (ns=2;i=15116).
+2026-08-31 14:49:57,701  INFO      CH1 discarding settling spectrum (0 left).
+2026-08-31 14:49:57,702  INFO      CH3 discarding settling spectrum (0 left).
+2026-08-31 14:50:08,294  INFO      CH3  #1  peak 6568  600 ms x 20  ok
+2026-08-31 14:50:13,356  INFO      CH1  #1  peak 22389  1100 ms x 1  ok
+2026-08-31 14:50:26,483  INFO      CH3  #2  peak 6535  600 ms x 20  ok
+2026-08-31 14:50:31,564  INFO      CH1  #2  peak 22489  1100 ms x 1  ok
+2026-08-31 14:50:40,648  INFO      Stopped. 7 documents buffered locally.
+Traceback (most recent call last):
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "c:\Users\biopal\Desktop\Midstream\BR-20260817-L-CHO\raman_subscriber_v2.py", line 854, in main
+    done, pending = await asyncio.wait(
+                    ^^^^^^^^^^^^^^^^^^^
+        [session, stopper], return_when=asyncio.FIRST_COMPLETED
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py", line 451, in wait
+    return await _wait(fs, timeout, return_when, loop)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py", line 537, in _wait
+    await waiter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "c:\Users\biopal\Desktop\Midstream\BR-20260817-L-CHO\raman_subscriber_v2.py", line 885, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 123, in run
+    raise KeyboardInterrupt()
+KeyboardInterrupt
+(.venv) PS C:\Users\biopal\Desktop\Midstream> & c:\Users\biopal\Desktop\Midstream\.venv\Scripts\python.exe c:/Users/biopal/Desktop/Midstream/BR-20260817-L-CHO/raman_subscriber_v2.py
+2026-08-31 14:52:25,880  INFO      Mongo reachable: Raman-Data.Testy
+Traceback (most recent call last):
+  File "c:\Users\biopal\Desktop\Midstream\BR-20260817-L-CHO\raman_subscriber_v2.py", line 952, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "c:\Users\biopal\Desktop\Midstream\BR-20260817-L-CHO\raman_subscriber_v2.py", line 902, in main
+    await writer.insert_event(
+    ...<6 lines>...
+    )
+  File "c:\Users\biopal\Desktop\Midstream\BR-20260817-L-CHO\raman_subscriber_v2.py", line 240, in insert_event
+    await asyncio.to_thread(self._insert_blocking, doc, self.runlog)
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "c:\Users\biopal\Desktop\Midstream\BR-20260817-L-CHO\raman_subscriber_v2.py", line 232, in _insert_blocking
+    collection.insert_one(doc)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\collection.py", line 891, in insert_one
+    self._insert_one(
+    ~~~~~~~~~~~~~~~~^
+        document,
+        ^^^^^^^^^
+    ...<5 lines>...
+        comment=comment,
+        ^^^^^^^^^^^^^^^^
+    ),
+    ^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\collection.py", line 831, in _insert_one
+    self._database.client._retryable_write(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        acknowledged, _insert_command, session, operation=_Op.INSERT
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\mongo_client.py", line 2082, in _retryable_write
+    return self._retry_with_session(retryable, func, s, bulk, operation, operation_id)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\mongo_client.py", line 1968, in _retry_with_session
+    return self._retry_internal(
+           ~~~~~~~~~~~~~~~~~~~~^
+        func=func,
+        ^^^^^^^^^^
+    ...<4 lines>...
+        operation_id=operation_id,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\_csot.py", line 125, in csot_wrapper
+    return func(self, *args, **kwargs)
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\mongo_client.py", line 2014, in _retry_internal
+    ).run()
+      ~~~^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\mongo_client.py", line 2765, in run
+    return self._read() if self._is_read else self._write()
+                                              ~~~~~~~~~~~^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\mongo_client.py", line 2897, in _write
+    return self._func(self._session, conn, self._retryable)  # type: ignore
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\collection.py", line 819, in _insert_command
+    result = conn.command(
+        self._database.name,
+    ...<5 lines>...
+        retryable_write=retryable_write,
+    )
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\helpers.py", line 47, in inner
+    return func(*args, **kwargs)
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\pool.py", line 441, in command
+    self._raise_connection_failure(error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\pool.py", line 413, in command
+    return command(
+        self,
+    ...<20 lines>...
+        write_concern=write_concern,
+    )
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\network.py", line 148, in command
+    request_id, msg, size, max_doc_size = message._op_msg(
+                                          ~~~~~~~~~~~~~~~^
+        flags, spec, dbname, read_preference, codec_options, ctx=compression_ctx
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\message.py", line 419, in _op_msg
+    return _op_msg_uncompressed(flags, command, identifier, docs, opts)
+bson.errors.InvalidDocument: Invalid document {'run_id': 'BR-20260817-L-CHO', 'event': 'run_started', 'utc_time': datetime.datetime(2026, 8, 31, 18, 52, 25, 880810, tzinfo=datetime.timezone.utc), 'config': {'RAMAN_OPC_URL': 'opc.tcp://10.20.20.14:51210/UA/SpectralSoft_OPC_Server', 'MONGODB_DB': 'Raman-Data', 'MONGODB_COLL': 'Testy', 'MONGODB_RUNLOG_COLL': 'Testy-runlog', 'RUN_ID': 'BR-20260817-L-CHO', 'ACTIVE_CHANNELS': [1, 3], 'DISABLE_INACTIVE_CHANNELS': True, 'CHANNEL_SETTINGS': {1: {'exposure_ms': 1100, 'spectra': 1}, 3: {'exposure_ms': 600, 'spectra': 20}}, 'APPLY_CONFIG_ON_START': False, 'SATURATION_LIMIT': 45000, 'SATURATION_STREAK': 10, 'EXPOSURE_STEP_MS': 100, 'MIN_EXPOSURE_MS': 200, 'SETTLE_SPECTRA_AFTER_CHANGE': 1, 'ENABLE_EXPOSURE_CONTROL': True, 'PUBLISHING_INTERVAL_MS': 500, 'QUEUE_SIZE': 10, 'LASER_WARMUP_TIMEOUT_S': 300, 'LASER_POLL_INTERVAL_S': 5, 'REQUIRE_LASER_ON': True, 'STALE_DATA_TIMEOUT_S': 900, 'POST_START_SETTLE_S': 10, 'RECONNECT_DELAY_S': 10, 'RECONNECT_DELAY_MAX_S': 300, 'LOCAL_BACKUP_PATH': 'raman_backup.jsonl', 'LOG_FILE': 'raman_subscriber.log'}, '_id': ObjectId('6a95cd69bcb2e57e2fd9a759')} | documents must have only string keys, key was 1
+(.venv) PS C:\Users\biopal\Desktop\Midstream> & c:\Users\biopal\Desktop\Midstream\.venv\Scripts\python.exe c:/Users/biopal/Desktop/Midstream/BR-20260817-L-CHO/raman_subscriber_v2.py
+2026-08-31 14:53:28,292  INFO      Mongo reachable: Raman-Data.Testy
+Traceback (most recent call last):
+  File "c:\Users\biopal\Desktop\Midstream\BR-20260817-L-CHO\raman_subscriber_v2.py", line 952, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "c:\Users\biopal\Desktop\Midstream\BR-20260817-L-CHO\raman_subscriber_v2.py", line 902, in main
+    await writer.insert_event(
+    ...<6 lines>...
+    )
+  File "c:\Users\biopal\Desktop\Midstream\BR-20260817-L-CHO\raman_subscriber_v2.py", line 240, in insert_event
+    await asyncio.to_thread(self._insert_blocking, doc, self.runlog)
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\asyncio\threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\biopal\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "c:\Users\biopal\Desktop\Midstream\BR-20260817-L-CHO\raman_subscriber_v2.py", line 232, in _insert_blocking
+    collection.insert_one(doc)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\collection.py", line 891, in insert_one
+    self._insert_one(
+    ~~~~~~~~~~~~~~~~^
+        document,
+        ^^^^^^^^^
+    ...<5 lines>...
+        comment=comment,
+        ^^^^^^^^^^^^^^^^
+    ),
+    ^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\collection.py", line 831, in _insert_one
+    self._database.client._retryable_write(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        acknowledged, _insert_command, session, operation=_Op.INSERT
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\mongo_client.py", line 2082, in _retryable_write
+    return self._retry_with_session(retryable, func, s, bulk, operation, operation_id)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\mongo_client.py", line 1968, in _retry_with_session
+    return self._retry_internal(
+           ~~~~~~~~~~~~~~~~~~~~^
+        func=func,
+        ^^^^^^^^^^
+    ...<4 lines>...
+        operation_id=operation_id,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\_csot.py", line 125, in csot_wrapper
+    return func(self, *args, **kwargs)
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\mongo_client.py", line 2014, in _retry_internal
+    ).run()
+      ~~~^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\mongo_client.py", line 2765, in run
+    return self._read() if self._is_read else self._write()
+                                              ~~~~~~~~~~~^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\mongo_client.py", line 2897, in _write
+    return self._func(self._session, conn, self._retryable)  # type: ignore
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\collection.py", line 819, in _insert_command
+    result = conn.command(
+        self._database.name,
+    ...<5 lines>...
+        retryable_write=retryable_write,
+    )
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\helpers.py", line 47, in inner
+    return func(*args, **kwargs)
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\pool.py", line 441, in command
+    self._raise_connection_failure(error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\pool.py", line 413, in command
+    return command(
+        self,
+    ...<20 lines>...
+        write_concern=write_concern,
+    )
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\synchronous\network.py", line 148, in command
+    request_id, msg, size, max_doc_size = message._op_msg(
+                                          ~~~~~~~~~~~~~~~^
+        flags, spec, dbname, read_preference, codec_options, ctx=compression_ctx
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\biopal\Desktop\Midstream\.venv\Lib\site-packages\pymongo\message.py", line 419, in _op_msg
+    return _op_msg_uncompressed(flags, command, identifier, docs, opts)
+bson.errors.InvalidDocument: Invalid document {'run_id': 'BR-20260817-L-CHO', 'event': 'run_started', 'utc_time': datetime.datetime(2026, 8, 31, 18, 53, 28, 293200, tzinfo=datetime.timezone.utc), 'config': {'RAMAN_OPC_URL': 'opc.tcp://10.20.20.14:51210/UA/SpectralSoft_OPC_Server', 'MONGODB_DB': 'Raman-Data', 'MONGODB_COLL': 'Testy', 'MONGODB_RUNLOG_COLL': 'Testy-runlog', 'RUN_ID': 'BR-20260817-L-CHO', 'ACTIVE_CHANNELS': [1, 3], 'DISABLE_INACTIVE_CHANNELS': True, 'CHANNEL_SETTINGS': {1: {'exposure_ms': 1100, 'spectra': 1}, 3: {'exposure_ms': 600, 'spectra': 20}}, 'APPLY_CONFIG_ON_START': False, 'SATURATION_LIMIT': 45000, 'SATURATION_STREAK': 10, 'EXPOSURE_STEP_MS': 100, 'MIN_EXPOSURE_MS': 200, 'SETTLE_SPECTRA_AFTER_CHANGE': 1, 'ENABLE_EXPOSURE_CONTROL': True, 'PUBLISHING_INTERVAL_MS': 500, 'QUEUE_SIZE': 10, 'LASER_WARMUP_TIMEOUT_S': 300, 'LASER_POLL_INTERVAL_S': 5, 'REQUIRE_LASER_ON': True, 'STALE_DATA_TIMEOUT_S': 900, 'POST_START_SETTLE_S': 10, 'RECONNECT_DELAY_S': 10, 'RECONNECT_DELAY_MAX_S': 300, 'LOCAL_BACKUP_PATH': 'raman_backup.jsonl', 'LOG_FILE': 'raman_subscriber.log'}, '_id': ObjectId('6a95cda86819b60e5caeaa64')} | documents must have only string keys, key was 1
+(.venv) PS C:\Users\biopal\Desktop\Midstream> 
+
+
+
+PS C:\Users\biopal\Desktop\Midstream> (Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& c:\Users\biopal\Desktop\Midstream\.venv\Scripts\Activate.ps1)
+(.venv) PS C:\Users\biopal\Desktop\Midstream> & c:\Users\biopal\Desktop\Midstream\.venv\Scripts\python.exe c:/Users/biopal/Desktop/Midstream/BR-20260817-L-CHO/raman_diagnose_v2.py
+Connecting to opc.tcp://10.20.20.14:51210/UA/SpectralSoft_OPC_Server ...
+Connected.
+
+Device status: 2
+Laser status: 2
+
+=== Sequence configuration tree  (ns=2;i=15760) ===
+  ns=2;i=16100      RW    Number_of_Cycles_Per_Channel             = 1
+  ns=2;i=15430      METHOD  Apply_Configuration_and_Start_Sequence
+  ns=2;i=15431      R-    Repeat                                   = False
+  ns=2;i=15432      R-    Repeat_Interval                          = 0
+  ns=2;i=15761      OBJECT  CH1_Configuration
+      ns=2;i=16074      RW    Channel_Enable                           = True
+      ns=2;i=15778      METHOD  Apply_Configuration
+      ns=2;i=15879      RW    Exposure_Time                            = 1100
+      ns=2;i=15394      RW    Exposures_averaged                       = 1
+      ns=2;i=15766      RW    Dark_Scan_Duration                       = 20
+      ns=2;i=16076      RW    Output_File_Type                         = 0
+      ns=2;i=16075      RW    Output_File_Name                         = 'OpcOutputFile'
+  ns=2;i=15794      OBJECT  CH2_Configuration
+      ns=2;i=16077      RW    Channel_Enable                           = False
+      ns=2;i=15779      METHOD  Apply_Configuration
+      ns=2;i=15885      RW    Exposure_Time                            = 34
+      ns=2;i=15405      RW    Exposures_averaged                       = 10
+      ns=2;i=15800      RW    Dark_Scan_Duration                       = 20
+      ns=2;i=16079      RW    Output_File_Type                         = 0
+      ns=2;i=16078      RW    Output_File_Name                         = 'OpcOutputFile'
+  ns=2;i=15827      OBJECT  CH3_Configuration
+      ns=2;i=16080      RW    Channel_Enable                           = True
+      ns=2;i=15780      METHOD  Apply_Configuration
+      ns=2;i=15891      RW    Exposure_Time                            = 600
+      ns=2;i=15424      RW    Exposures_averaged                       = 20
+      ns=2;i=15861      RW    Dark_Scan_Duration                       = 20
+      ns=2;i=16082      RW    Output_File_Type                         = 0
+      ns=2;i=16081      RW    Output_File_Name                         = 'OpcOutputFile'
+  ns=2;i=15860      OBJECT  CH4_Configuration
+      ns=2;i=16083      RW    Channel_Enable                           = False
+      ns=2;i=15781      METHOD  Apply_Configuration
+      ns=2;i=15904      RW    Exposure_Time                            = 34
+      ns=2;i=15727      RW    Exposures_averaged                       = 10
+      ns=2;i=15895      RW    Dark_Scan_Duration                       = 20
+      ns=2;i=16085      RW    Output_File_Type                         = 0
+      ns=2;i=16084      RW    Output_File_Name                         = 'OpcOutputFile'
+  ns=2;i=15893      OBJECT  CH5_Configuration
+      ns=2;i=16086      RW    Channel_Enable                           = False
+      ns=2;i=15782      METHOD  Apply_Configuration
+      ns=2;i=15910      RW    Exposure_Time                            = 34
+      ns=2;i=15734      RW    Exposures_averaged                       = 10
+      ns=2;i=15929      RW    Dark_Scan_Duration                       = 20
+      ns=2;i=16088      RW    Output_File_Type                         = 0
+      ns=2;i=16087      RW    Output_File_Name                         = 'OpcOutputFile'
+  ns=2;i=15926      OBJECT  CH6_Configuration
+      ns=2;i=16089      RW    Channel_Enable                           = False
+      ns=2;i=15783      METHOD  Apply_Configuration
+      ns=2;i=15916      RW    Exposure_Time                            = 34
+      ns=2;i=15750      RW    Exposures_averaged                       = 10
+      ns=2;i=15944      RW    Dark_Scan_Duration                       = 20
+      ns=2;i=16091      RW    Output_File_Type                         = 0
+      ns=2;i=16090      RW    Output_File_Name                         = 'OpcOutputFile'
+  ns=2;i=15959      OBJECT  CH7_Configuration
+      ns=2;i=16092      RW    Channel_Enable                           = False
+      ns=2;i=15784      METHOD  Apply_Configuration
+      ns=2;i=15922      RW    Exposure_Time                            = 34
+      ns=2;i=15756      RW    Exposures_averaged                       = 10
+      ns=2;i=15951      RW    Dark_Scan_Duration                       = 20
+      ns=2;i=16094      RW    Output_File_Type                         = 0
+      ns=2;i=16093      RW    Output_File_Name                         = 'OpcOutputFile'
+  ns=2;i=15992      OBJECT  CH8_Configuration
+      ns=2;i=16095      RW    Channel_Enable                           = False
+      ns=2;i=15785      METHOD  Apply_Configuration
+      ns=2;i=15935      RW    Exposure_Time                            = 34
+      ns=2;i=15770      RW    Exposures_averaged                       = 10
+      ns=2;i=15958      RW    Dark_Scan_Duration                       = 20
+      ns=2;i=16097      RW    Output_File_Type                         = 0
+      ns=2;i=16096      RW    Output_File_Name                         = 'OpcOutputFile'
+
+=== Control object  (ns=2;i=16311) ===
+  ns=2;i=16312      METHOD  Start_Sequence
+  ns=2;i=16313      METHOD  Stop_Sequence
+  ns=2;i=16314      METHOD  Shutdown_Experiment
+  ns=2;i=16315      METHOD  Pause_Sequence
+  ns=2;i=16316      METHOD  Resume_Sequence
+  ns=2;i=16317      METHOD  Set_Laser_Power
+  ns=2;i=16318      RW    Set_Laser_Power_Value                    = 50
+  ns=2;i=16324      METHOD  Initialize_Laser
+  ns=2;i=16325      METHOD  Laser_Start
+  ns=2;i=16326      METHOD  Laser_Stop
+  ns=2;i=16327      METHOD  Toggle_Auto_Dark_Scan
+  ns=2;i=16328      METHOD  Toggle_Dark_Correction
+  ns=2;i=16329      METHOD  Toggle_Cosmic_Ray_Filter
+  ns=2;i=16330      METHOD  Start_Auto_Exposure_Sequence
+  ns=2;i=16331      METHOD  Toggle_Y_Axis_Correction
+  ns=2;i=15300      METHOD  RClient_Release
+  ns=2;i=16734      METHOD  Save_DLC_Settings
+  ns=2;i=16735      RW    Save_DLC_Settings_Enable                 = False
+  ns=2;i=16736      RW    Save_DLC_Settings_Reference_Wavenumber   = 1001.4
+  ns=2;i=16737      RW    Save_DLC_Settings_Reference_Channel      = 1
+  ns=2;i=15760      OBJECT  Data_Acquisition_Configuration
+      ns=2;i=16100      RW    Number_of_Cycles_Per_Channel             = 1
+      ns=2;i=15430      METHOD  Apply_Configuration_and_Start_Sequence
+      ns=2;i=15431      R-    Repeat                                   = False
+      ns=2;i=15432      R-    Repeat_Interval                          = 0
+      ns=2;i=15761      OBJECT  CH1_Configuration
+      ns=2;i=15794      OBJECT  CH2_Configuration
+      ns=2;i=15827      OBJECT  CH3_Configuration
+      ns=2;i=15860      OBJECT  CH4_Configuration
+      ns=2;i=15893      OBJECT  CH5_Configuration
+      ns=2;i=15926      OBJECT  CH6_Configuration
+      ns=2;i=15959      OBJECT  CH7_Configuration
+      ns=2;i=15992      OBJECT  CH8_Configuration
+
+=== Setpoint vs actual ===
+  A difference means a config is staged but not applied.
+
+  CH1:
+    Channel_Enable         setpoint ns=2;i=16074   = True       | actual ns=2;i=15544   = True      
+    Exposure_Time          setpoint ns=2;i=15879   = 1100       | actual ns=2;i=15811   = 1100      
+    Exposures_averaged     setpoint ns=2;i=15394   = 1          | actual ns=2;i=15520   = 1         
+    Dark_Scan_Duration     setpoint ns=2;i=15766   = 20         | actual ns=2;i=15538   = 20        
+
+  CH2:
+    Channel_Enable         setpoint ns=2;i=16077   = False      | actual ns=2;i=15570   = False     
+    Exposure_Time          setpoint ns=2;i=15885   = 34         | actual ns=2;i=15817   = 34        
+    Exposures_averaged     setpoint ns=2;i=15405   = 10         | actual ns=2;i=15546   = 10        
+    Dark_Scan_Duration     setpoint ns=2;i=15800   = 20         | actual ns=2;i=15564   = 20        
+
+  CH3:
+    Channel_Enable         setpoint ns=2;i=16080   = True       | actual ns=2;i=15596   = True      
+    Exposure_Time          setpoint ns=2;i=15891   = 600        | actual ns=2;i=15823   = 600       
+    Exposures_averaged     setpoint ns=2;i=15424   = 20         | actual ns=2;i=15572   = 20        
+    Dark_Scan_Duration     setpoint ns=2;i=15861   = 20         | actual ns=2;i=15590   = 20        
+
+  CH4:
+    Channel_Enable         setpoint ns=2;i=16083   = False      | actual ns=2;i=15622   = False     
+    Exposure_Time          setpoint ns=2;i=15904   = 34         | actual ns=2;i=15836   = 34        
+    Exposures_averaged     setpoint ns=2;i=15727   = 10         | actual ns=2;i=15598   = 10        
+    Dark_Scan_Duration     setpoint ns=2;i=15895   = 20         | actual ns=2;i=15616   = 20        
+
+Done. Nothing was written and no methods were called.
+(.venv) PS C:\Users\biopal\Desktop\Midstream> 
