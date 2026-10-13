@@ -16,14 +16,15 @@ moving_window = 24
 def plot_three_series(elapsed_time, y1, y2, y3, *,
                       name1="Series 1", name2="Series 2", name3="Series 3",
                       col1 = 'black', col2 = 'red', col3 = 'blue',
+                      ls1 = '-', ls2 = '-', ls3 = '-',
                       title="Pressure Over Time",
                       swap = False, days_since = 0, figsize=size, xlim=None, ylim=None,
                       ylabel="Pressure (mbar)", xlabel="Elapsed Time (Days)", nbins_y=None):
 
     fig, ax = plt.subplots(figsize=figsize)
-    ax.plot(elapsed_time, y1, label=name1, linewidth=1.0, color = col1)
-    ax.plot(elapsed_time, y2, label=name2, linewidth=1.0, color = col2)
-    ax.plot(elapsed_time, y3, label=name3, linewidth=1.0, color = col3)
+    ax.plot(elapsed_time, y1, label=name1, linewidth=1.0, color = col1, linestyle = ls1)
+    ax.plot(elapsed_time, y2, label=name2, linewidth=1.0, color = col2, linestyle = ls2)
+    ax.plot(elapsed_time, y3, label=name3, linewidth=1.0, color = col3, linestyle = ls3)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.set_title(title)

@@ -1,4 +1,5 @@
 #%% Combined Pressure + Flow Dashboard — Rev1
+# Imported Goods
 # Bridges:
 #   - Pressure/BR-20260817-Pres-Rev1.py  (PendoTech + XCell pressure, oscillation "bleaching")
 #   - Flow/BR-20260817-Flow-Rev1.py      (SLI/SLS/Surge/Pump-estimate flow)
@@ -8,9 +9,10 @@
 # two source scripts already use.
 #
 # Grids produced (each gated by its own SHOW_* toggle):
-#   Grid A — Pressurize / Average / Exhaust, one row per enabled sensor (P1/P2/P3),
-#            PendoTech + XCell overlaid within a row when both are toggled on,
-#            optional Flow row (or twin-axis overlay onto one row).
+#   Grid A — Pressurize / Average / Exhaust, one row per enabled sensor (P1/P2/P3/TMP),
+#            PendoTech + XCell overlaid within a row when both are toggled on
+#            (TMP, like P1, has no XCell equivalent), optional Flow row
+#            (or twin-axis overlay onto one row).
 #   Grid B — Peak-to-Peak amplitude, same dynamic row layout as Grid A,
 #            including the same Flow row/overlay option.
 #   Grid C — Dedicated PendoTech-vs-XCell comparison (only meaningful for P2/P3,
@@ -47,9 +49,10 @@ MONGO_COL_FLOW     = "BR-20260817-L-CHO-PermFlow"
 
 # Sensor rows — turn a whole ATF pressure sensor's row off in every grid
 ###################################################################################
-PLOT_P1 = False   # PendoTech P1 (reactor side; no XCell equivalent)
-PLOT_P2 = True   # PendoTech + XCell P2
-PLOT_P3 = True   # PendoTech + XCell P3
+PLOT_P1  = True   # PendoTech P1 (reactor side; no XCell equivalent)
+PLOT_P2  = True   # PendoTech + XCell P2
+PLOT_P3  = True   # PendoTech + XCell P3
+PLOT_TMP = False  # PendoTech TMP = (P1+P2)/2 - P3; no XCell equivalent
 ###################################################################################
 
 # Data-source toggles — apply across every grid/plot below
@@ -58,19 +61,21 @@ PLOT_PENDO       = True   # include PendoTech (oscillation-bleached) data at all
 PLOT_PENDO_STEPS = True   # PendoTech: show Pressurize+Exhaust steps (False = Average line only)
 
 PLOT_XCELL       = False   # include XCell (controller-reported) data at all — P2/P3 only
-PLOT_XCELL_STEPS = True   # XCell: show Pressurize+Exhaust steps (False = Average line only)
+PLOT_XCELL_STEPS = False   # XCell: show Pressurize+Exhaust steps (False = Average line only)
 ###################################################################################
 
 # Flow — which series, and how it's placed relative to the pressure grid
 ###################################################################################
-PLOT_FLOW_SLI          = True    # SLI-2000 flow sensor
+PLOT_FLOW_SLI          = False    # SLI-2000 flow sensor
 PLOT_FLOW_SLS          = True    # SLS-1500 flow sensor
-PLOT_FLOW_SURGE        = True    # cleaned surge-vessel-derived flowrate
+PLOT_FLOW_SURGE        = False    # cleaned surge-vessel-derived flowrate
 PLOT_FLOW_PUMPEST      = True    # estimated flow via pump setpoint calibration
 PLOT_FLOW_SURGE_WEIGHT = False   # raw surge vessel weight, right axis (only in 'separate' mode)
 
 FLOW_MODE = 'separate'   # 'separate' = its own row in Grid A | 'overlay' = twin y-axis on one sensor's row | 'off' = not shown
 FLOW_OVERLAY_TARGET = 'P3'   # which sensor row's axes to attach the flow twin-axis to, when FLOW_MODE == 'overlay'
+FLOW_YLIM = (2.5,6)   # (bottom, top) in mL/min to clamp the flow y-axis, e.g. (0, 3). None = auto-scale.
+                   # Either side can be None to leave it automatic, e.g. (None, 3) or (1, None).
 ###################################################################################
 
 # Which grids to build
@@ -80,13 +85,20 @@ SHOW_PEAK_GRID          = True   # Grid B: Peak-to-Peak amplitude
 SHOW_XCELL_PENDO_OVERLAY = True  # Grid C: dedicated PendoTech-vs-XCell comparison (P2/P3 only)
 ###################################################################################
 
-size = (12, 6)   # base figure width, height-per-row for the grids
+size = (12, 12)   # base figure width, height-per-row for the grids
 
 # X-axis start — matches the original "All" grid's plt.xlim(left=0)
 ###################################################################################
 PLOT_FROM_STARTDATE = True   # True = x-axis starts at 0 (runStart, the official run start),
                               # showing any gap before the sensors' first reading.
                               # False = auto-scale to wherever the actual data begins.
+
+TRIM_ELAPSED_DAYS = (22, 28.9)   # (start_day, end_day) window (elapsed days post-inoculation)
+                                    # to trim every grid's x-axis to. Either side can be None,
+                                    # and a given start_day overrides PLOT_FROM_STARTDATE's left=0:
+                                    #   start of data through a specific day:  (None, 14)
+                                    #   a specific day through the end of data: (5, None)
+                                    #   a specific window:                      (5, 14)
 ###################################################################################
 
 #endregion
@@ -101,11 +113,12 @@ PLOT_FROM_STARTDATE = True   # True = x-axis starts at 0 (runStart, the official
 # (solid=PendoTech, dashed=XCell) and color instead encodes step-type — the same
 # convention BR-20260817-Pres-Rev1.py's P_XCell overlay block already used.
 SENSOR_COLORS = {
-    'P1': dict(pressurize='#49644E', average='#8BA988', exhaust='#312E06'),
-    'P2': dict(pressurize='dodgerblue', average='cyan',  exhaust='blue'),
-    'P3': dict(pressurize='indianred',  average='red',   exhaust='salmon'),
+    'P1':  dict(pressurize='#49644E', average='#8BA988', exhaust='#312E06'),
+    'P2':  dict(pressurize='dodgerblue', average='cyan',  exhaust='blue'),
+    'P3':  dict(pressurize='indianred',  average='red',   exhaust='salmon'),
+    'TMP': dict(pressurize='rebeccapurple', average='violet', exhaust='plum'),
 }
-SENSOR_PEAK_COLOR = {'P1': 'olive', 'P2': 'teal', 'P3': 'crimson'}
+SENSOR_PEAK_COLOR = {'P1': 'olive', 'P2': 'teal', 'P3': 'crimson', 'TMP': 'indigo'}
 XCELL_COLS = {
     'P2': ('ATF-P2-Average-Pressure', 'ATF-P2-Average-Exhaust'),
     'P3': ('ATF-P3-Average-Pressure', 'ATF-P3-Average-Exhaust'),
@@ -135,6 +148,9 @@ with MongoClient(MONGO_URI) as mongo_client:
 Pendocell['Time_s'] = (Pendocell.index - runStart).total_seconds()
 Pendocell['elapsed_days'] = Pendocell['Time_s'] / (24 * 3600)
 t0 = Pendocell.index[0]
+
+# TMP = (P1+P2)/2 - P3, same definition as Pressure/BR-20260817-Pres-Rev1.py
+PendoTMP = (Pendocell['Pendo_P1'] + Pendocell['Pendo_P2']) / 2 - Pendocell['Pendo_P3']
 #endregion
 # ─────────────────────────────────────────────────────────────────────────────
 #%% Data Import — Flow
@@ -190,6 +206,8 @@ if PLOT_P2 and PLOT_PENDO:
     HMEAN['P2'], DIFF_PENDO['P2'] = bleach(Pendocell['Pendo_P2'])
 if PLOT_P3 and PLOT_PENDO:
     HMEAN['P3'], DIFF_PENDO['P3'] = bleach(Pendocell['Pendo_P3'])
+if PLOT_TMP and PLOT_PENDO:
+    HMEAN['TMP'], DIFF_PENDO['TMP'] = bleach(PendoTMP)
 #endregion
 # ─────────────────────────────────────────────────────────────────────────────
 #%% Processing — XCell cleaning (hourly IQR-filtered mean)
@@ -208,7 +226,7 @@ if PLOT_XCELL and (PLOT_P2 or PLOT_P3):
 # ─────────────────────────────────────────────────────────────────────────────
 #%% Processing — Flow derived signals
 #region Processing: Flow
-MA_Window = 300  # moving average window (samples) applied to each flow sensor
+MA_Window = 1000  # moving average window (samples) applied to each flow sensor
 
 # Same shared runStart as the pressure data, NOT the flow script's own
 # weight-derived start, so every grid row lines up on one x-axis.
@@ -227,8 +245,8 @@ _, True_Smooth = MSF.Surge_Flowrate(SurgeWeight, RunStart, resam=SurgeResample,
 surge_weight = weight_df.set_index('PDatTime__')['surge_weight']
 
 PUMP_SETPOINT_CAL_PCT = [2, 4.5, 9, 14, 19, 25.5]
-PUMP_SETPOINT_CAL_FLOW_ML_MIN = [0.5, 1, 2, 3, 4, 5.5]
-PumpFlow_MinElapsed_h = 70
+PUMP_SETPOINT_CAL_FLOW_ML_MIN = [0.5, 1, 2, 3, 4.2, 5.75]
+PumpFlow_MinElapsed_h = 5.5 * 24  # pump estimate isn't meaningful before day 5.5
 
 def pump_setpoint_to_flow(setpoint_pct):
     return np.interp(setpoint_pct, PUMP_SETPOINT_CAL_PCT, PUMP_SETPOINT_CAL_FLOW_ML_MIN)
@@ -254,18 +272,20 @@ def active_sensors():
     if PLOT_P1: rows.append('P1')
     if PLOT_P2: rows.append('P2')
     if PLOT_P3: rows.append('P3')
+    if PLOT_TMP: rows.append('TMP')
     return rows
 
 def draw_pressure_row(ax, sensor):
     """Pressurize / Average / Exhaust for one sensor row (Grid A)."""
     col = SENSOR_COLORS[sensor]
-    if sensor == 'P1':
-        if PLOT_PENDO and 'P1' in HMEAN:
-            h = HMEAN['P1']
+    if sensor in ('P1', 'TMP'):
+        # No XCell equivalent, so linestyle/color encode step-type only.
+        if PLOT_PENDO and sensor in HMEAN:
+            h = HMEAN[sensor]
             if PLOT_PENDO_STEPS:
-                ax.plot(h['elapsed_days'], h['p_max_mean'], linestyle='--', color=col['pressurize'], label='P1 Pressurize')
-                ax.plot(h['elapsed_days'], h['p_min_mean'], linestyle='-.', color=col['exhaust'],    label='P1 Exhaust')
-            ax.plot(h['elapsed_days'], h['p_mid_mean'], linestyle='-', color=col['average'], label='P1 Average')
+                ax.plot(h['elapsed_days'], h['p_max_mean'], linestyle='-', color=col['pressurize'], label=f'{sensor} Pressurize')
+                ax.plot(h['elapsed_days'], h['p_min_mean'], linestyle='-', color=col['exhaust'],    label=f'{sensor} Exhaust')
+            ax.plot(h['elapsed_days'], h['p_mid_mean'], linestyle='-', color=col['average'], label=f'{sensor} Average')
         return
     # P2 / P3: color = step-type, linestyle = instrument (solid=PendoTech, dashed=XCell)
     if PLOT_PENDO and sensor in HMEAN:
@@ -290,19 +310,21 @@ def draw_peak_row(ax, sensor):
         ax.plot(XPell_Clean_Elapsed, DIFF_XCELL[sensor], linestyle='--', color=peakcol, label=f'{sensor} Peak-to-Peak (XCell)')
 
 def draw_flow(ax):
-    if PLOT_FLOW_SLI:
-        ax.plot(FlowSensor_Elapsed, FlowSensor_Data['SLI_Moving_Average_Python'] / 1000,
-                color='purple', alpha=0.5, label='SLI Flow (mL/min)')
-    if PLOT_FLOW_SLS:
-        ax.plot(FlowSensor_Elapsed, FlowSensor_Data['SLS_Moving_Average_Python'] / 1000,
-                color='orange', alpha=0.5, label='SLS Flow (mL/min)')
     if PLOT_FLOW_SURGE:
         ax.plot(True_Smooth['elapsed_days'], True_Smooth['Flowrate_Surge_Cleaned'],
-                color='red', alpha=0.7, label='Surge Flowrate (mL/min)')
+                color='red', alpha=0.5, label='Surge Flowrate (mL/min)')
+    if PLOT_FLOW_SLI:
+        ax.plot(FlowSensor_Elapsed, FlowSensor_Data['SLI_Moving_Average_Python'] / 1000,
+                color='purple', alpha=0.7, label='SLI Flow (mL/min)')
+    if PLOT_FLOW_SLS:
+        ax.plot(FlowSensor_Elapsed, FlowSensor_Data['SLS_Moving_Average_Python'] / 1000,
+                color='orange', alpha=0.7, label='SLS Flow (mL/min)')
     if PLOT_FLOW_PUMPEST:
         ax.plot(FlowSensor_Elapsed[PumpFlow_Mask], FlowSensor_Data['Pump_Estimated_Flow_mLmin'].to_numpy()[PumpFlow_Mask],
                 color='green', alpha=0.7, label='Pump-Est Flow (mL/min)')
     ax.set_ylabel('Flowrate (mL/min)')
+    if FLOW_YLIM is not None:
+        ax.set_ylim(bottom=FLOW_YLIM[0], top=FLOW_YLIM[1])
 
 def any_flow_series():
     return any([PLOT_FLOW_SLI, PLOT_FLOW_SLS, PLOT_FLOW_SURGE, PLOT_FLOW_PUMPEST])
@@ -350,8 +372,11 @@ def add_swap_line(fig, axes):
 def apply_startdate_xlim(ax):
     """With sharex=True this only needs calling on one axis in a grid; for a
     standalone single-axis plot (Grid C) call it on that plot's own ax."""
-    if PLOT_FROM_STARTDATE:
-        ax.set_xlim(left=0)
+    left, right = TRIM_ELAPSED_DAYS
+    if left is None and PLOT_FROM_STARTDATE:
+        left = 0
+    if left is not None or right is not None:
+        ax.set_xlim(left=left, right=right)
 
 def combined_legend(fig, axes_list, anchor=0.9):
     handles, labels = [], []
@@ -388,7 +413,7 @@ if SHOW_MAIN_GRID:
         apply_startdate_xlim(axes[0])
         combined_legend(fig, legend_axes)
         add_swap_line(fig, axes)
-        fig.suptitle('Pressure: Pressurize / Average / Exhaust' + (' + Flow' if (FLOW_MODE != 'off' and any_flow_series()) else ''))
+        fig.suptitle('ATF Pressure Profile' + (' and Permeate Flowrate' if (FLOW_MODE != 'off' and any_flow_series()) else ''))
         plt.tight_layout(rect=[0, 0, 0.86, 1])
         plt.show()
 #endregion

@@ -1004,14 +1004,19 @@ def predict_timeseries(X_all, meta_all, wavelengths,
 
 def plot_metabolite_over_time(pred_df, metabolite_df, exposure, channel="raman3",
                               show_smooth=True, title=None, unit='g/L', metabolite='Metabolite',
-                              metabolite_df_full=None):
+                              metabolite_df_full=None, run_start=None):
     """Plot predicted metabolite over time with offline reference points.
 
     metabolite_df      — points used for training (always plotted, filled markers).
     metabolite_df_full — optional full dataset; held-out points shown as open markers.
                          Pass when training on a subset to compare against all data.
+    run_start           — reference "day 0" (inoculation) timestamp. Defaults to the
+                         first Raman scan's time, which understates elapsed time for
+                         any probe (e.g. Raman) that came online after inoculation —
+                         pass the run's actual inoculation time to match the offline
+                         sample sheet's "Days Since Inoculation" column.
     """
-    t0 = pred_df["time"].min()
+    t0 = run_start if run_start is not None else pred_df["time"].min()
     pred_elapsed = (pred_df["time"] - t0).dt.total_seconds() / 86400
 
     fig, ax = plt.subplots(figsize=FIGS)
@@ -1142,7 +1147,7 @@ def _gs_worker(params, als_cache, meta_cache, run_pca, run_pls,
 if __name__ == "__main__":
     
     # ── User configuration ───────────────────────────────────────────────────
-    METABOLITE       = "osmolality"   # ← change to switch: glutamine, glutamate, glucose, lactate, nh4, na, k, ca, osmolality, ph, po2, pco2
+    METABOLITE       = "glucose"   # ← change to switch: glutamine, glutamate, glucose, lactate, nh4, na, k, ca, osmolality, ph, po2, pco2
     METABOLITE_UNIT  = METABOLITE_UNITS[METABOLITE]
     METABOLITE_NAME  = METABOLITE_DISPLAY[METABOLITE]
 
@@ -1641,6 +1646,11 @@ if __name__ == "__main__":
 NEW_COL_NAME = "BR-20260817-L-CHO-Raman"        # ← new run's MongoDB collection
 NEW_RUN_ID   = "BR-20260817-L-CHO"        # ← run_id to pull, e.g. "BR-20260817-L-CHO"
 
+# Inoculation time for this run — must match runStart in BR-20260817-Pres-Rev1.py
+# so Raman's "Days Since Inoculation" axis lines up with Pressure/Permeate plots
+# and the offline sample sheet, even though Raman came online later in the run.
+NEW_RUN_START = pd.to_datetime("2026-08-26T17:00:00")  # Start of the run in UTC (+ 5 hr)
+
 # Offline metabolite workbook for the NEW run (BR-20260817). Same column layout
 # as ExcelSheet above (Reactor: A + AO:AZ, Permeate: A + H:S) so METABOLITE_R_COLS
 # / METABOLITE_P_COLS are reused as-is.
@@ -1755,6 +1765,7 @@ if __name__ == "__main__":
         plot_metabolite_over_time(pred_new_df, FlexR_new,
                                   exposure=NEW_REACTOR_EXPOSURE, channel=NEW_REACTOR_CHANNEL,
                                   show_smooth=True, unit=METABOLITE_UNIT, metabolite=METABOLITE_NAME,
+                                  run_start=NEW_RUN_START,
                                   title=f'{METABOLITE_NAME} — new run ({NEW_RUN_ID}) reactor Raman '
                                         f'(channel {NEW_REACTOR_CHANNEL}, {NEW_REACTOR_EXPOSURE} ms)')
         print(f"New-run reactor prediction: {len(pred_new_df)} scans "
@@ -1781,6 +1792,7 @@ if __name__ == "__main__":
         plot_metabolite_over_time(pred_new_df_P, FlexP_new,
                                   exposure=NEW_PERMEATE_EXPOSURE, channel=NEW_PERMEATE_CHANNEL,
                                   show_smooth=True, unit=METABOLITE_UNIT, metabolite=METABOLITE_NAME,
+                                  run_start=NEW_RUN_START,
                                   title=f'{METABOLITE_NAME} — reactor model applied to new-run ({NEW_RUN_ID}) '
                                         f'permeate Raman (channel {NEW_PERMEATE_CHANNEL}, {NEW_PERMEATE_EXPOSURE} ms)')
         print(f"New-run permeate prediction: {len(pred_new_df_P)} scans "

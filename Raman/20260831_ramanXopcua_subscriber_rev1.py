@@ -121,7 +121,7 @@ CHANNEL_NODES = {
         "data": "ns=2;i=15114",
     },
     3: {
-        # NOTE: see the header. 15891 vs 15823 is unresolved.
+        # NOTE: I am unsure if this is correct, the data seems realistic in mongo. See the header. 15891 vs 15823 is unresolved.
         "enable": "ns=2;i=16080",
         "exposure": "ns=2;i=15891",
         "spectra": "ns=2;i=15424",

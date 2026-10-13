@@ -1,4 +1,5 @@
 from functools import reduce
+import os
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -7,6 +8,18 @@ from pymongo import MongoClient
 #-----------------------------------------------------------------------------------------------------------------------------
 #%%
 #region Set Up
+
+# Run identity
+###################################################################################
+# Noon Eastern on 8/26 -- matches the offline sample log's day-0 anchor
+# (BR-20260817-Offline.xlsx timestamps are local Eastern, not UTC). Mongo
+# timestamps are UTC (see SLIxSLSxMFCS_Logger_LS_Rev1.py's
+# datetime.now(timezone.utc)) and get converted to Eastern below, in the Data
+# Import region, before anything is compared against this. Using a real IANA
+# zone rather than a fixed UTC+N offset means this stays correct across the
+# EDT/EST daylight-saving transition without needing to be hand-adjusted.
+runStart = pd.to_datetime("2026-08-26T12:00:00")
+###################################################################################
 
 # Mongo Connection & Data Source
 ###################################################################################
@@ -17,7 +30,7 @@ MONGO_COLLECTION = "BR-20260817-L-CHO-PermFlow"
 
 # Surge Weight -> Flowrate Settings
 ###################################################################################
-SurgeResample = '0.025h'  #Resample rate for surge weight -> flowrate conversion
+SurgeResample = '0.25h'  #Resample rate for surge weight -> flowrate conversion
 SurgeEventThreshold = 5   #mL/min relative-jump threshold before a reading is treated as a bump (see Surge_Flowrate)
 SurgeMaxHoldBins = 6      #Max consecutive held bins before re-anchoring to a new reading (None = hold forever)
 ###################################################################################
@@ -29,20 +42,39 @@ SurgeMaxHoldBins = 6      #Max consecutive held bins before re-anchoring to a ne
 # rather than extrapolated, since the calibration curve's behavior beyond
 # the measured points is unknown.
 PUMP_SETPOINT_CAL_PCT = [2, 4.5, 9, 14, 19, 25.5]
-PUMP_SETPOINT_CAL_FLOW_ML_MIN = [0.5, 1, 2, 3, 4, 5.5]
-PumpFlow_MinElapsed_h = 70  #Don't plot the pump-setpoint flow estimate before this many hours into the run
+PUMP_SETPOINT_CAL_FLOW_ML_MIN = [0.5, 1, 2, 3, 4.2, 5.75]
+PumpFlow_MinElapsed_h = 135  #Don't plot the pump-setpoint flow estimate before this many hours into the run
+###################################################################################
+
+# Membrane -> Flux
+###################################################################################
+MEMBRANE_AREA_M2 = 0.13  #ATF membrane area (m^2), used to convert flowrate to flux (LMH)
 ###################################################################################
 
 #Loading/Plotting Variables
 ###################################################################################
 size = (12, 6)   #plotsize
-MA_Window = 300  #moving average window (samples) applied to each flow sensor
+MA_Window = 1000  #moving average window (samples) applied to each flow sensor
 #----
-Plot_SLI = True          #Plot SLI-2000 flow sensor?
+Plot_SLI = False          #Plot SLI-2000 flow sensor?
 Plot_SLS = True          #Plot SLS-1500 flow sensor?
-Plot_SurgeFlow = True    #Plot cleaned surge-vessel-derived flowrate?
+Plot_SurgeFlow = False    #Plot cleaned surge-vessel-derived flowrate?
 Plot_PumpEst = True      #Plot estimated flow via pump setpoint calibration?
 Plot_SurgeWeight = False #Plot raw surge vessel weight (right axis)?
+###################################################################################
+
+# X-axis start — matches Combined/BR-20260817-Combined-Pres-Flow-Rev1.py
+###################################################################################
+PLOT_FROM_STARTDATE = True  # True = x-axis starts at 0 (runStart, the official run start),
+                             # showing any gap before the sensors' first reading.
+                             # False = auto-scale to wherever the actual data begins.
+
+TRIM_ELAPSED_DAYS = (0, 24)  # (start_day, end_day) window (elapsed days post-inoculation)
+                                   # to trim every plot's x-axis to. Either side can be None,
+                                   # and a given start_day overrides PLOT_FROM_STARTDATE's left=0:
+                                   #   start of data through a specific day:  (None, 14)
+                                   #   a specific day through the end of data: (5, None)
+                                   #   a specific window:                      (5, 14)
 ###################################################################################
 
 #endregion
@@ -232,6 +264,14 @@ def days_since(index, start):
         index = index.tz_localize(None)
     return np.asarray((index - start).total_seconds() / 86400.0)
 
+def apply_startdate_xlim(ax):
+    """Matches Combined/BR-20260817-Combined-Pres-Flow-Rev1.py's apply_startdate_xlim."""
+    left, right = TRIM_ELAPSED_DAYS
+    if left is None and PLOT_FROM_STARTDATE:
+        left = 0
+    if left is not None or right is not None:
+        ax.set_xlim(left=left, right=right)
+
 #endregion
 #-----------------------------------------------------------------------------------------------------------------------------
 #%%
@@ -245,7 +285,13 @@ mongo_client.close()
 
 FlowSensor_Data = pd.DataFrame(records)
 FlowSensor_Data["_id"] = FlowSensor_Data["_id"].astype(str)
-FlowSensor_Data["time"] = pd.to_datetime(FlowSensor_Data["time"])
+# Logged as datetime.now(timezone.utc) -- convert UTC -> Eastern (DST-aware),
+# then drop the tz so it's a plain naive timestamp comparable to runStart.
+FlowSensor_Data["time"] = (
+    pd.to_datetime(FlowSensor_Data["time"], utc=True)
+    .dt.tz_convert("America/New_York")
+    .dt.tz_localize(None)
+)
 FlowSensor_Data = FlowSensor_Data.set_index("time").sort_index()
 print(FlowSensor_Data.head())
 #endregion
@@ -262,7 +308,7 @@ weight_df = (
     .rename(columns={'time': 'PDatTime__'})
 )
 SurgeWeight = {'surge_weight': weight_df}
-RunStart = weight_df['PDatTime__'].min()
+RunStart = runStart  # fixed inoculation time, not the weight data's own start
 
 #Converting Surge Weight to Flowrate
 True_Plant, True_Smooth = Surge_Flowrate(
@@ -294,7 +340,7 @@ PumpFlow_Mask = FlowSensor_Elapsed >= (PumpFlow_MinElapsed_h / 24.0)
 #-----------------------------------------------------------------------------------------------------------------------------
 #%%
 #region Plot: Flows & Surge Weight
-fig, ax1 = plt.subplots(figsize=size)
+fig, ax1 = plt.subplots(figsize=(6,4))
 
 if Plot_SLI:
     ax1.plot(FlowSensor_Elapsed, FlowSensor_Data['SLI_Moving_Average_Python']/1000,
@@ -309,9 +355,9 @@ if Plot_PumpEst:
     ax1.plot(FlowSensor_Elapsed[PumpFlow_Mask], FlowSensor_Data['Pump_Estimated_Flow_mLmin'].to_numpy()[PumpFlow_Mask],
               label='Estimated Flow via Pump Setpoint (mL/min)', color='green', alpha=0.7)
 
-ax1.set_xlabel('Elapsed Time (days)')
+ax1.set_xlabel('Days Post Inoculation')
 ax1.set_ylabel('Flowrate (mL/min)')
-ax1.set_ylim(0, 5)
+ax1.set_ylim(2.5, 6.5)
 
 lines1, labels1 = ax1.get_legend_handles_labels()
 lines2, labels2 = [], []
@@ -326,10 +372,198 @@ if Plot_SurgeWeight:
 
 ax1.legend(lines1 + lines2, labels1 + labels2, loc='upper left')
 plt.margins(x=0)
+apply_startdate_xlim(ax1)
 
-plt.title('Flows & Surge Weight Over Time')
+plt.title('Flows Over Time')
 plt.tight_layout()
 ax1.grid()
 plt.show()
+
+#endregion
+#-----------------------------------------------------------------------------------------------------------------------------
+#%%
+#region Permeate Volume
+# Cumulative permeate volume from the SLS flow sensor (mL/min), trapezoidally
+# integrated over elapsed time from inoculation onward -- FlowSensor_Elapsed
+# can start slightly before 0 depending on when the flow sensor first logged,
+# so anything before that is excluded from the integral.
+FlowIntegration_Mask = FlowSensor_Elapsed >= 0
+t_days = FlowSensor_Elapsed[FlowIntegration_Mask]
+t_min = t_days * 24 * 60
+sls_flow_mLmin = (FlowSensor_Data['SLS_Moving_Average_Python'] / 1000).to_numpy()[FlowIntegration_Mask]
+
+cumulative_volume_mL = np.concatenate((
+    [0.0],
+    np.cumsum(0.5 * (sls_flow_mLmin[1:] + sls_flow_mLmin[:-1]) * np.diff(t_min))
+))
+
+total_volume_L = cumulative_volume_mL[-1] / 1000
+print(f"Estimated total permeate volume: {total_volume_L:.2f} L")
+
+fig, ax = plt.subplots(figsize=size)
+ax.plot(t_days, cumulative_volume_mL / 1000, color='steelblue')
+ax.set_xlabel('Days Post Inoculation')
+ax.set_ylabel('Cumulative Permeate Volume (L)')
+ax.set_title('Estimated Cumulative Permeate Volume')
+ax.margins(x=0)
+apply_startdate_xlim(ax)
+ax.set_ylim(bottom=0)
+ax.grid()
+plt.tight_layout()
+plt.show()
+
+#endregion
+#-----------------------------------------------------------------------------------------------------------------------------
+#%%
+#region mAb Production Estimate
+# Estimates cumulative mAb mass produced by integrating (SLS permeate flowrate)
+# x (permeate mAb concentration) over time. Daily mAb concentration comes from
+# the "Permeate - Sample Data" sheet of the offline workbook; concentration
+# between sampled days is assumed to vary linearly (np.interp), held at 0
+# before the first measured day and flat at the last measured value after the
+# last sampled day.
+
+# Hard-coded rather than derived from __file__: in a reused VS Code Interactive
+# Window kernel, __file__ reflects whichever script last started that kernel
+# (not necessarily this one), which silently resolves relative paths against
+# the wrong directory.
+RUN_ROOT = r"C:\Users\zeepu\OneDrive\Employment\Work\2022 - 2026 Latulippe Lab\Work\ATF Project\Reactor Runs\BR-2026-08-17"
+OFFLINE_EXCEL_PATH = os.path.join(RUN_ROOT, "BR-20260817-Offline.xlsx")
+
+def read_excel_live(path, **kwargs):
+    """pd.read_excel that still works while the workbook is open in Excel.
+
+    Excel holds an OS-level lock on the file while it's open, which raises
+    PermissionError from pandas/openpyxl. Fall back to reading a throwaway
+    copy so live offline data can be pulled in without closing the log
+    (Excel's autosave/OneDrive sync keeps the on-disk copy current).
+    """
+    try:
+        return pd.read_excel(path, **kwargs)
+    except PermissionError:
+        import shutil, tempfile
+        fd, tmp_path = tempfile.mkstemp(suffix=os.path.splitext(path)[1])
+        os.close(fd)
+        try:
+            shutil.copy2(path, tmp_path)
+            return pd.read_excel(tmp_path, **kwargs)
+        finally:
+            os.remove(tmp_path)
+
+MAB_CONC_COL = 'Average Permeate mAb concentration [mg/mL]'
+mAb_df = read_excel_live(
+    OFFLINE_EXCEL_PATH, sheet_name='Permeate - Sample Data', skiprows=1,
+    usecols=['Date', 'Days Since Inoculation', MAB_CONC_COL]
+)
+mAb_df[MAB_CONC_COL] = pd.to_numeric(mAb_df[MAB_CONC_COL], errors='coerce')  # '#DIV/0!' -> NaN
+mAb_df = mAb_df.dropna(subset=[MAB_CONC_COL]).sort_values('Days Since Inoculation')
+
+mAb_days = mAb_df['Days Since Inoculation'].to_numpy()
+mAb_conc = mAb_df[MAB_CONC_COL].to_numpy()  # mg/mL
+
+def mAb_concentration(elapsed_days):
+    conc = np.interp(elapsed_days, mAb_days, mAb_conc)
+    conc[elapsed_days < mAb_days[0]] = 0.0
+    return conc
+
+# Reuses t_days / t_min / sls_flow_mLmin from the Permeate Volume region above.
+mass_rate_mg_min = sls_flow_mLmin * mAb_concentration(t_days)  # mL/min * mg/mL = mg/min
+cumulative_mAb_mg = np.concatenate((
+    [0.0],
+    np.cumsum(0.5 * (mass_rate_mg_min[1:] + mass_rate_mg_min[:-1]) * np.diff(t_min))
+))
+
+total_mAb_mg = cumulative_mAb_mg[-1]
+print(f"Estimated total mAb produced: {total_mAb_mg:.1f} mg ({total_mAb_mg / 1000:.3f} g)")
+
+fig, ax = plt.subplots(figsize=size)
+ax.plot(t_days, cumulative_mAb_mg / 1000, color='darkviolet')
+ax.set_xlabel('Days Post Inoculation')
+ax.set_ylabel('Cumulative mAb Produced (g)')
+ax.set_title('Estimated Cumulative mAb Production')
+ax.margins(x=0)
+apply_startdate_xlim(ax)
+ax.set_ylim(bottom=0)
+ax.grid()
+plt.tight_layout()
+plt.show()
+
+#endregion
+#-----------------------------------------------------------------------------------------------------------------------------
+#%%
+#region Presentation Plots
+Pres_Plots = True
+if Pres_Plots:
+    from matplotlib import font_manager
+    import glob
+
+    # Register Poppins from the system and per-user Windows font folders so matplotlib can find it
+    _font_dirs = [os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts'),
+                  os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Microsoft', 'Windows', 'Fonts')]
+    for _d in _font_dirs:
+        for _f in glob.glob(os.path.join(_d, 'Poppins-*.ttf')):
+            font_manager.fontManager.addfont(_f)
+
+    _PFS = 20 #14 shared font size for ALL presentation figures - keep figures the same size so text matches on slides
+    _PFIG = (8, 4)#(10, 6.5)#(10,6.5)  # shared figure size (same width as the pressure presentation figures)
+    _PBW = 1.25  # shared border (axes frame + tick marks) line width for ALL presentation figures (matplotlib default is 0.8)
+    _PXSTEP = 0.5  # spacing between x-axis tick labels in days; raise this if labels overlap
+
+    def _inferno(n):
+        """n distinct inferno colors, skipping the near-white yellow end so every line stays visible."""
+        return plt.cm.inferno(np.linspace(0.1, 0.8, n))
+
+    def _pres_xticks(ax):
+        """x ticks every _PXSTEP days, skipping a tick on the left edge so it doesn't collide with the y-axis labels."""
+        lo, hi = ax.get_xlim()
+        ticks = np.arange(np.floor(lo / _PXSTEP) * _PXSTEP, hi + 1e-9, _PXSTEP)
+        ax.set_xticks(ticks[ticks > lo + 1e-9])
+
+    pres_xlim = (27, 28.7) #x-window in days, e.g. (5, 28); None = edge of the data
+
+    with plt.rc_context({'font.family': 'Poppins',
+                         'axes.linewidth': _PBW,         # border around each panel
+                         'xtick.major.width': _PBW,      # tick marks match the border
+                         'ytick.major.width': _PBW,
+                         'figure.facecolor': 'none',     # area around the plots
+                         'axes.facecolor': 'none',       # area inside each panel
+                         'savefig.transparent': True}):  # keep it transparent when saving
+
+        ################## Permeate Flowrate ###################
+        c = _inferno(2)
+        fig, ax = plt.subplots(figsize=_PFIG)
+        ax.plot(FlowSensor_Elapsed, FlowSensor_Data['SLS_Moving_Average_Python']/1000,
+                color=c[1], label='Flow Sensor')
+        ax.plot(FlowSensor_Elapsed[PumpFlow_Mask], FlowSensor_Data['Pump_Estimated_Flow_mLmin'].to_numpy()[PumpFlow_Mask],
+                color=c[0], label='Pump Setpoint')
+        ax.set_xlabel('Days Post Inoculation', fontsize=_PFS)
+        ax.set_ylabel('Flowrate (mL/min)', fontsize=_PFS)
+        ax.tick_params(labelsize=_PFS)
+        # ax.legend(loc='upper left', fontsize=_PFS-1)
+        ax.margins(x=0)
+        ax.set_xlim(*pres_xlim)
+        ax.set_ylim(3, 6)
+        _pres_xticks(ax)
+        # Flux axis: mL/min * (60 min/h) / (1000 mL/L) / membrane area = L/(m^2*h)
+        _mLmin_to_LMH = 60 / 1000 / MEMBRANE_AREA_M2
+        ax_flux = ax.secondary_yaxis('right', functions=(lambda q: q * _mLmin_to_LMH,
+                                                         lambda j: j / _mLmin_to_LMH))
+        ax_flux.set_ylabel('Flux (LMH)', fontsize=_PFS)
+        ax_flux.tick_params(labelsize=_PFS)
+        plt.tight_layout()
+        plt.show()
+
+        ################## Cumulative mAb ###################
+        fig, ax = plt.subplots(figsize=_PFIG)
+        ax.plot(t_days, cumulative_mAb_mg / 1000, color=plt.cm.inferno(0.4))
+        ax.set_xlabel('Days Post Inoculation', fontsize=_PFS)
+        ax.set_ylabel('Cumulative mAb Produced (g)', fontsize=_PFS)
+        ax.tick_params(labelsize=_PFS)
+        ax.margins(x=0)
+        ax.set_xlim(*pres_xlim)
+        ax.set_ylim(bottom=0)
+        _pres_xticks(ax)
+        plt.tight_layout()
+        plt.show()
 
 #endregion

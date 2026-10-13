@@ -33,9 +33,10 @@ size = (12,6) #plotsize
 P_Raw = False #Plot raw PendoTech data?
 P_Subsec = False #Plot raw PendoTech data for a subsection of the run?
 P_Bleached = True #Plot bleached PendoTech data?
-P_eaks = False #Plot PendoTech peak differences?
-P_TMP = False #Plot PendoTech TMP data?
-X_Raw = False #Plot raw XCell data?
+P_Bleached_xlim = None #x-window (days) for the cleaned P1/P2/P3 plots, e.g. (5, 20) or (10, None); None = full run
+P_eaks = True #Plot PendoTech peak differences?
+P_TMP = True #Plot PendoTech TMP data?
+X_Raw = True #Plot raw XCell data?
 X_Clean = True #Plot XCell data?
 P_XCell = False #Plot PendoTech and XCell data together?
 P_XCell_Peaks = False #Plot PendoTech and XCell peak differences together?
@@ -54,7 +55,7 @@ else:
     swap_date = None
 
 #Day Conversion from elapsed to exact dates into the run
-DayQuery = 10
+DayQuery = 6.55
 MSF.days_or_iso_to_other = lambda runStart, x: (runStart + pd.Timedelta(days=x)).isoformat() if isinstance(x, (int, float)) else (pd.to_datetime(x) - runStart).total_seconds() / (24 * 3600)
 print(DayQuery, 'days into the run corresponds to date', MSF.days_or_iso_to_other(runStart, DayQuery))
 
@@ -190,7 +191,7 @@ if __name__ == "__main__":
     if P_Raw:
         MSF.plot_three_series(Pendocell['elapsed_days'], Pendocell['Pendo_P1'], Pendocell['Pendo_P2'], Pendocell['Pendo_P3']
                         , name1="P1", name2="P2", name3="P3", col1 = 'darkgreen', col2 = 'navy', col3 = 'maroon',
-                        title="Raw PendoTech Data: ATF A", figsize = size, swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None)
+                        title="Raw PendoTech Data", figsize = size, swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None)
 
         ## Individual P
         MSF.plot_one_series(Pendocell['elapsed_days'], Pendocell['Pendo_P1'], name1="Pendo_P1", col = 'darkgreen', figsize = size, 
@@ -305,27 +306,27 @@ if __name__ == "__main__":
         MSF.plot_three_series(hMean_Pendo_P1['elapsed_days'], hMean_Pendo_P1['p_max_mean'], hMean_Pendo_P1['p_min_mean'], 
                         hMean_Pendo_P1['p_mid_mean'], 
                         name1="Pressurize Step", name2="Exhaust Step", name3="Average", 
-                        col1 = 'limegreen', col2 = 'mediumseagreen', col3 = 'lime',
+                        col1 = '#49644E', col2 = '#312E06', col3 = '#8BA988', ls1 = '--', ls2 = ':', ls3 = '-',
                         title="Cleaned PendoTech P1 Data", 
-                        figsize=size, swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None)
+                        figsize=size, swap = Did_Swap, days_since=swap_date, xlim=P_Bleached_xlim, ylim=None)
 
         ################## Pendo_P2 ###################
         #Bleached Pendo_P2 Plot
         MSF.plot_three_series(hMean_Pendo_P2['elapsed_days'], hMean_Pendo_P2['p_max_mean'], hMean_Pendo_P2['p_min_mean'],
                         hMean_Pendo_P2['p_mid_mean'],
                         name1="Pressurize Step", name2="Exhaust Step", name3="Average",
-                        col1 = 'dodgerblue', col2 = 'blue', col3 = 'cyan',
+                        col1 = '#6396E2', col2 = '#0B2C66', col3 = '#98B9EB', ls1 = '--', ls2 = ':', ls3 = '-',
                         title="Cleaned PendoTech P2 Data",
-                        figsize=size, swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None, nbins_y=5)
+                        figsize=size, swap = Did_Swap, days_since=swap_date, xlim=P_Bleached_xlim, ylim=None, nbins_y=5)
 
         ################## Pendo_P3 ###################
         #Bleached Pendo_P3 Plot
         MSF.plot_three_series(hMean_Pendo_P3['elapsed_days'], hMean_Pendo_P3['p_max_mean'], hMean_Pendo_P3['p_min_mean'], 
                         hMean_Pendo_P3['p_mid_mean'], 
                         name1="Pressurize Step", name2="Exhaust Step", name3="Average", 
-                        col1 = 'indianred', col2 = 'salmon', col3 = 'red',
+                        col1 = '#DB629F', col2 = '#963153', col3 = '#F88C9D', ls1 = '--', ls2 = ':', ls3 = '-',
                         title="Cleaned PendoTech P3 Data", 
-                        figsize=size, swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None)
+                        figsize=size, swap = Did_Swap, days_since=swap_date, xlim=(0,28.7), ylim=(-600,100))
 
 
         ################## ALL ###################
@@ -333,9 +334,9 @@ if __name__ == "__main__":
         MSF.plot_three_series(hMean_Pendo_P2['elapsed_days'], hMean_Pendo_P1['p_mid_mean'], hMean_Pendo_P2['p_mid_mean'], 
                         hMean_Pendo_P3['p_mid_mean'], 
                         name1="P1 Average", name2="P2 Average", name3="P3 Average", 
-                        col1 = 'lime', col2 = 'cyan', col3 = 'red',
+                        col1 = '#8BA988', col2 = '#98B9EB', col3 = '#F88C9D',
                         title="Cleaned PendoTech Data Averages", 
-                        figsize=size, swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None)
+                        figsize=size, swap = Did_Swap, days_since=swap_date, xlim=P_Bleached_xlim, ylim=None)
 
     ################## Peaks ###################
     if P_eaks:
@@ -448,7 +449,7 @@ if __name__ == "__main__":
                         XPell['ATF-P2-Average-Exhaust'], XPell_P2_AVG,
                         name1="Pressurize Step", name2="Exhaust Step", name3="Average",
                         col1 = 'dodgerblue', col2 = 'blue', col3 = 'cyan',
-                        title="Raw XCell P2 Data: ATF A", swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None, figsize=size, nbins_y=5)
+                        title="Raw XCell P2 Data", swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None, figsize=size, nbins_y=5)
 
         ###############################################################################
 
@@ -460,7 +461,7 @@ if __name__ == "__main__":
                         XPell['ATF-P3-Average-Exhaust'], XPell_P3_AVG,
                         name1="Pressurize Step", name2="Exhaust Step", name3="Average", 
                         col1 = 'indianred', col2 = 'salmon', col3 = 'red',
-                        title="Raw XCell P3 Data: ATF A", swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None, figsize=size)
+                        title="Raw XCell P3 Data", swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None, figsize=size)
 
     #endregion
     #-----------------------------------------------------------------------------------------------------------------------------
@@ -477,14 +478,14 @@ if __name__ == "__main__":
                         XPell_Clean['ATF-P2-Average-Exhaust'], XPell_Clean_P2_AVG,
                         name1="Pressurize Step", name2="Exhaust Step", name3="Average",
                         col1 = 'dodgerblue', col2 = 'blue', col3 = 'cyan',
-                        title="Cleaned XCell P2 Data: ATF A", swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None, figsize=size, nbins_y=5)
+                        title="Cleaned XCell P2 Data", swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None, figsize=size, nbins_y=5)
 
         #Pre-Processed XCell P3 Plot
         MSF.plot_three_series(XPell_Clean_Elapsed, XPell_Clean['ATF-P3-Average-Pressure'], 
                         XPell_Clean['ATF-P3-Average-Exhaust'], XPell_Clean_P3_AVG,
                         name1="Pressurize Step", name2="Exhaust Step", name3="Average", 
                         col1 = 'indianred', col2 = 'salmon', col3 = 'red',
-                        title="Cleaned XCell P3 Data: ATF A", swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None, figsize=size)
+                        title="Cleaned XCell P3 Data", swap = Did_Swap, days_since=swap_date, xlim=None, ylim=None, figsize=size)
 
     # endregion
     #-----------------------------------------------------------------------------------------------------------------------------
@@ -673,4 +674,208 @@ if __name__ == "__main__":
         Digi_Plant['Flux'] = [flow * 60 / 1000 / 0.13 for flow in Digi_Plant['harvest_flow_online_measurements']]
         
     # endregion
+    #-----------------------------------------------------------------------------------------------------------------------------
+    #%% PRESENTATION PLOTS
+    #region Presentation Plots
+    Pres_Plots = True
+    if Pres_Plots:
+        from matplotlib import font_manager
+        import glob
+
+        # Register Poppins from the system and per-user Windows font folders so matplotlib can find it
+        _font_dirs = [os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts'),
+                      os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Microsoft', 'Windows', 'Fonts')]
+        for _d in _font_dirs:
+            for _f in glob.glob(os.path.join(_d, 'Poppins-*.ttf')):
+                font_manager.fontManager.addfont(_f)
+
+        _PFS = 18  # shared font size for ALL presentation figures - keep figures the same size so text matches on slides
+        _PFIG = (10,8)  # shared figure size
+        with plt.rc_context({'font.family': 'Poppins',
+                     'figure.facecolor': 'none',     # area around the plots
+                     'axes.facecolor': 'none',       # area inside each panel
+                     'lines.linewidth': 2.25,        # slightly thicker lines for slides
+                     'savefig.transparent': True}):
+
+            #region Full Over Run
+            ################## Full Over Run ###################
+            Full_Run = True
+            full_xlim = (0, 28.7) #x-window in days, e.g. (10, 30) to zoom
+            if Full_Run:
+                fig, axes = plt.subplots(3, 1, figsize=_PFIG, sharex=True)
+
+                # Top (P1), Permeate (P3), Bottom (P2) panels: (axis, hourly means, pressurize/average/exhaust colors)
+                _full = [(axes[0], hMean_Pendo_P1, ('#2E8B57', '#9CCC65', '#556B2F')),
+                         (axes[1], hMean_Pendo_P3, ('#D81B60', '#F48FB1', '#8E24AA')),
+                         (axes[2], hMean_Pendo_P2, ('#1E88E5', '#81D4FA', '#283593'))]
+                for ax, hMean, (c_max, c_mid, c_min) in _full:
+                    ax.plot(hMean['elapsed_days'], hMean['p_max_mean'], linestyle='--', color=c_max)
+                    ax.plot(hMean['elapsed_days'], hMean['p_mid_mean'], linestyle='-', color=c_mid)
+                    ax.plot(hMean['elapsed_days'], hMean['p_min_mean'], linestyle=':', color=c_min)
+                    ax.set_ylabel('Pressure (mbar)', fontsize=_PFS)
+                    ax.tick_params(labelsize=_PFS)
+                    ax.margins(x=0)
+                    if Did_Swap:
+                        ax.axvline(x=swap_date, color='black', linestyle='--', linewidth=1.5)
+
+                if Did_Swap:
+                    axes[0].text(swap_date-0.6, 0.4, "ATF Swap", transform=axes[0].get_xaxis_transform(), fontsize=_PFS,
+                                color="black", rotation=90, horizontalalignment="center", verticalalignment="bottom", fontstyle="italic")
+                axes[2].set_xlabel('Days Post Inoculation', fontsize=_PFS)
+                axes[2].set_xlim(*full_xlim)
+                axes[1].set_ylim(bottom=-600)
+                plt.tight_layout()
+                plt.show()
+            #endregion
+
+            #region Oscillations
+            ################## Oscillations ###################
+            Osc_Plot = True
+            #Dates to zoom in on - one figure each. Mix days into the run (e.g. 25, 12.5)
+            #and timestamps in the same timezone as runStart (e.g. "2026-09-10T14:00:00")
+            osc_dates = [5, 15, 25]
+            osc_window = 0.0005 #Window length in days (0.0005 days = 0.72 min)
+            for osc_date in (osc_dates if Osc_Plot else []):
+                osc_day = osc_date if isinstance(osc_date, (int, float)) else MSF.days_or_iso_to_other(runStart, osc_date)
+                start = runStart + pd.Timedelta(days=osc_day)
+                end = runStart + pd.Timedelta(days=osc_day + osc_window)
+                subset_raw = Pendocell.loc[(Pendocell.index >= start) & (Pendocell.index <= end)]
+                if subset_raw.empty:
+                    print(f"Oscillations: no data at day {osc_day:.2f} ({start}), skipping")
+                    continue
+                x_minutes = (subset_raw['elapsed_days'] - osc_day) * 24 * 60
+
+                fig, axes = plt.subplots(3, 1, figsize=_PFIG, sharex=True)
+
+                # (axis, name, raw column, hourly means, raw/pressurize/average/exhaust colors)
+                _osc = [(axes[0], 'Top', 'Pendo_P1', hMean_Pendo_P1, ('#0B2E13', '#2E8B57', '#9CCC65', '#556B2F')),
+                        (axes[1], 'Permeate', 'Pendo_P3', hMean_Pendo_P3, ('#4A0D2A', '#D81B60', '#F48FB1', '#8E24AA')),
+                        (axes[2], 'Bottom', 'Pendo_P2', hMean_Pendo_P2, ('#0A1A4A', '#1E88E5', '#81D4FA', '#283593'))]
+                for ax, name, col, hMean, (c_raw, c_max, c_mid, c_min) in _osc:
+                    # Hourly-mean row closest to the window being shown
+                    row = hMean.iloc[(hMean['elapsed_days'] - osc_day).abs().argmin()]
+
+                    ax.plot(x_minutes, subset_raw[col], linestyle='-.', color=c_raw, label=f'{name} - Raw')
+                    ax.axhline(y=row['p_max_mean'], linestyle='--', color=c_max, label=f'{name} - Pressurize')
+                    ax.axhline(y=row['p_mid_mean'], linestyle='-', color=c_mid, label=f'{name} - Average')
+                    ax.axhline(y=row['p_min_mean'], linestyle=':', color=c_min, label=f'{name} - Exhaust')
+                    ax.set_ylabel('Pressure (mbar)', fontsize=_PFS)
+                    ax.tick_params(labelsize=_PFS)
+                    ax.legend(loc='center left', bbox_to_anchor=(1.01, 0.5), fontsize=_PFS-1)
+                    ax.margins(x=0)
+
+                axes[2].set_xlabel(f'Minutes Post Inoculation - Day {osc_day:g}', fontsize=_PFS)
+                plt.tight_layout()
+                plt.show()
+            #endregion
+
+    #endregion
+    #-----------------------------------------------------------------------------------------------------------------------------
+    #%% PRESENTATION PLOTS - INFERNO
+    #region Presentation Plots - Inferno
+    # Same figures as the Presentation Plots section above, recoloured with matplotlib's
+    # inferno colormap. Each pressure gets its own band of inferno (Top purple, Permeate
+    # red-magenta, Bottom orange); lines within a panel are close shades of that band,
+    # and line style still marks the step.
+    Pres_Plots_Inferno = True
+    if Pres_Plots_Inferno:
+        from matplotlib import font_manager
+        import glob
+
+        # Register Poppins from the system and per-user Windows font folders so matplotlib can find it
+        _font_dirs = [os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts'),
+                      os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Microsoft', 'Windows', 'Fonts')]
+        for _d in _font_dirs:
+            for _f in glob.glob(os.path.join(_d, 'Poppins-*.ttf')):
+                font_manager.fontManager.addfont(_f)
+
+        _PFS = 18  # shared font size for ALL presentation figures - keep figures the same size so text matches on slides
+        _PFIG = (10,8)  # shared figure size
+
+        # Inferno position (0 = black, 1 = pale yellow) at the centre of each pressure's band
+        inf_base = {'Top': 0.25, 'Permeate': 0.52, 'Bottom': 0.78}
+        inf_spread = 0.10  # how far the shades within one panel step apart
+
+        def _inf_shades(base):
+            """(pressurize, average, exhaust, raw) colours: close shades around one inferno position."""
+            return tuple(plt.cm.inferno(base + k * inf_spread) for k in (1, 0, -1, -1.5))
+
+        with plt.rc_context({'font.family': 'Poppins',
+                     'figure.facecolor': 'none',     # area around the plots
+                     'axes.facecolor': 'none',       # area inside each panel
+                     'lines.linewidth': 2.25,        # slightly thicker lines for slides
+                     'savefig.transparent': True}):
+
+            #region Full Over Run - Inferno
+            ################## Full Over Run ###################
+            Full_Run_Inf = True
+            full_xlim_inf = (0, 28.7) #x-window in days, e.g. (10, 30) to zoom
+            if Full_Run_Inf:
+                fig, axes = plt.subplots(3, 1, figsize=_PFIG, sharex=True)
+
+                # Top (P1), Permeate (P3), Bottom (P2) panels
+                for ax, name, hMean in zip(axes, ('Top', 'Permeate', 'Bottom'), (hMean_Pendo_P1, hMean_Pendo_P3, hMean_Pendo_P2)):
+                    c_max, c_mid, c_min, _ = _inf_shades(inf_base[name])
+                    ax.plot(hMean['elapsed_days'], hMean['p_max_mean'], linestyle='--', color=c_max)
+                    ax.plot(hMean['elapsed_days'], hMean['p_mid_mean'], linestyle='-', color=c_mid)
+                    ax.plot(hMean['elapsed_days'], hMean['p_min_mean'], linestyle=':', color=c_min)
+                    ax.set_ylabel('Pressure (mbar)', fontsize=_PFS)
+                    ax.tick_params(labelsize=_PFS)
+                    ax.margins(x=0)
+                    if Did_Swap:
+                        ax.axvline(x=swap_date, color='black', linestyle='--', linewidth=1.5)
+
+                if Did_Swap:
+                    axes[0].text(swap_date-0.6, 0.4, "ATF Swap", transform=axes[0].get_xaxis_transform(), fontsize=_PFS,
+                                color="black", rotation=90, horizontalalignment="center", verticalalignment="bottom", fontstyle="italic")
+                axes[2].set_xlabel('Days Post Inoculation', fontsize=_PFS)
+                axes[2].set_xlim(*full_xlim_inf)
+                axes[1].set_ylim(bottom=-600)
+                plt.tight_layout()
+                plt.show()
+            #endregion
+
+            #region Oscillations - Inferno
+            ################## Oscillations ###################
+            Osc_Plot_Inf = True
+            #Dates to zoom in on - one figure each. Mix days into the run (e.g. 25, 12.5)
+            #and timestamps in the same timezone as runStart (e.g. "2026-09-10T14:00:00")
+            osc_dates_inf = [5, 15, 25]
+            osc_window_inf = 0.0005 #Window length in days (0.0005 days = 0.72 min)
+            for osc_date in (osc_dates_inf if Osc_Plot_Inf else []):
+                osc_day = osc_date if isinstance(osc_date, (int, float)) else MSF.days_or_iso_to_other(runStart, osc_date)
+                start = runStart + pd.Timedelta(days=osc_day)
+                end = runStart + pd.Timedelta(days=osc_day + osc_window_inf)
+                subset_raw = Pendocell.loc[(Pendocell.index >= start) & (Pendocell.index <= end)]
+                if subset_raw.empty:
+                    print(f"Oscillations: no data at day {osc_day:.2f} ({start}), skipping")
+                    continue
+                x_minutes = (subset_raw['elapsed_days'] - osc_day) * 24 * 60
+
+                fig, axes = plt.subplots(3, 1, figsize=_PFIG, sharex=True)
+
+                # (axis, name, raw column, hourly means)
+                _osc = [(axes[0], 'Top', 'Pendo_P1', hMean_Pendo_P1),
+                        (axes[1], 'Permeate', 'Pendo_P3', hMean_Pendo_P3),
+                        (axes[2], 'Bottom', 'Pendo_P2', hMean_Pendo_P2)]
+                for ax, name, col, hMean in _osc:
+                    # Hourly-mean row closest to the window being shown
+                    row = hMean.iloc[(hMean['elapsed_days'] - osc_day).abs().argmin()]
+                    c_max, c_mid, c_min, c_raw = _inf_shades(inf_base[name])
+
+                    ax.plot(x_minutes, subset_raw[col], linestyle='-.', color=c_raw, label=f'{name} - Raw')
+                    ax.axhline(y=row['p_max_mean'], linestyle='--', color=c_max, label=f'{name} - Pressurize')
+                    ax.axhline(y=row['p_mid_mean'], linestyle='-', color=c_mid, label=f'{name} - Average')
+                    ax.axhline(y=row['p_min_mean'], linestyle=':', color=c_min, label=f'{name} - Exhaust')
+                    ax.set_ylabel('Pressure (mbar)', fontsize=_PFS)
+                    ax.tick_params(labelsize=_PFS)
+                    ax.legend(loc='center left', bbox_to_anchor=(1.01, 0.5), fontsize=_PFS-1)
+                    ax.margins(x=0)
+
+                axes[2].set_xlabel(f'Minutes Post Inoculation - Day {osc_day:g}', fontsize=_PFS)
+                plt.tight_layout()
+                plt.show()
+            #endregion
+
+    #endregion
     #-----------------------------------------------------------------------------------------------------------------------------
